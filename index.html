@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Aashi • Our 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #1c1236 0%, #0d0f24 50%, #070814 100%);
+      color: #f6efe4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Full-screen star & firefly canvas */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Scene transitions */
+    .scene {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .scene.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Glass surfaces */
+    .twilight-card {
+      background: rgba(20, 18, 38, 0.66);
+      border: 1px solid rgba(246, 212, 138, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Promise interactive tiles */
+    .promise-tile {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(246, 212, 138, 0.22);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .promise-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(246, 212, 138, 0.45);
+    }
+
+    .promise-tile.revealed {
+      background: rgba(246, 212, 138, 0.12);
+      border-color: rgba(246, 212, 138, 0.6);
+    }
+
+    /* Tactile Polaroid card */
+    .polaroid {
+      background: #faf6ee;
+      color: #241e2e;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      transform: rotate(-1.5deg);
+      transition: transform 0.35s ease;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    /* Glowing primary CTA */
+    .glow-btn {
+      background: linear-gradient(135deg, #f6d48a 0%, #e5b869 100%);
+      color: #140f24;
+      box-shadow: 0 10px 30px rgba(246, 212, 138, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glow-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px rgba(246, 212, 138, 0.5);
+    }
+
+    .glow-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-amber-200/30 selection:text-amber-100">
+  <!-- Background Sky Canvas -->
+  <canvas id="skyCanvas"></canvas>
+
+  <!-- Hidden Looping Audio -->
+  <audio id="bgMusic" src="our-song.mp3" preload="auto" loop></audio>
+
+  <!-- Top Minimal Progress Indicator & Music Toggle -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 sm:px-8 py-5 max-w-4xl mx-auto">
+    <div id="progressDots" class="flex items-center gap-2" aria-label="Chapter progress">
+      <span class="w-6 h-1.5 rounded-full bg-amber-200 transition-all duration-300"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300"></span>
+    </div>
+
+    <button
+      id="musicToggleBtn"
+      type="button"
+      class="text-[11px] tracking-[0.18em] uppercase text-amber-200/80 hover:text-amber-200 px-3 py-1.5 rounded-full border border-amber-200/20 bg-white/[0.03] transition-colors cursor-pointer"
+    >
+      Play ♪
+    </button>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-24">
+    <!-- SCENE 1: OPENING -->
+    <section id="scene-0" class="scene active flex-col items-center text-center max-w-xl w-full">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200/30 bg-amber-200/10 text-[11px] tracking-[0.22em] uppercase text-amber-200 mb-6">
+        <span>★</span>
+        <span>For Aashi • Our 2027</span>
+      </div>
+      <h1 class="font-editorial text-5xl sm:text-6xl md:text-7xl font-normal text-stone-100 leading-tight mb-5">
+        Happy New Year,<br /><span class="italic text-amber-200">my love.</span>
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300/85 max-w-md leading-relaxed mb-10">
+        I wanted to give you something quiet, warm, and entirely ours to welcome the year our distance finally ends.
+      </p>
+      <button type="button" onclick="startJourney()" class="glow-btn rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide cursor-pointer">
+        Open your story →
+      </button>
+    </section>
+
+    <!-- SCENE 2: THE LETTER -->
+    <section id="scene-1" class="scene flex-col items-center max-w-xl w-full">
+      <div class="twilight-card rounded-3xl p-7 sm:p-10 w-full">
+        <div class="text-[11px] tracking-[0.22em] uppercase text-amber-200/85 mb-3">A note for you</div>
+        <h2 class="font-editorial text-3xl sm:text-4xl text-stone-100 mb-6">
+          Last midnight <span class="italic text-amber-200">apart.</span>
+        </h2>
+        <div class="space-y-4 text-sm sm:text-base text-slate-200/90 leading-relaxed font-light">
+          <p>
+            Thank you for making 2026 my favorite year yet. Even across miles and screens, loving you has been the easiest, happiest part of every single day.
+          </p>
+          <p>
+            In just a few short weeks, we trade long-distance countdowns for our wedding in Indore—followed by Vietnam in February, and every New Year after this in the same room.
+          </p>
+          <p class="text-amber-200 pt-1">
+            Walking into 2027 by your side is the best thing I could ever wish for.
+          </p>
+        </div>
+        <div class="mt-8 pt-6 border-t border-amber-200/15 flex items-center justify-between">
+          <span class="font-editorial italic text-lg text-amber-100">— Yours, Yash</span>
+          <button type="button" onclick="goToScene(2)" class="glow-btn rounded-full px-5 py-2.5 text-xs font-semibold cursor-pointer">
+            Next →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: 4 PROMISES FOR 2027 -->
+    <section id="scene-2" class="scene flex-col items-center text-center max-w-2xl w-full">
+      <div class="text-[11px] tracking-[0.22em] uppercase text-amber-200/85 mb-2">Tap each card</div>
+      <h2 class="font-editorial text-4xl sm:text-5xl text-stone-100 mb-8">
+        What I promise in <span class="italic text-amber-200">2027</span>
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mb-9">
+        <button type="button" class="promise-tile rounded-2xl p-5 text-left cursor-pointer" data-revealed-text="Same room, every single New Year from here on.">
+          <div class="text-amber-200 text-xs tracking-[0.18em] uppercase mb-1">Promise 01</div>
+          <div class="promise-body font-editorial text-xl text-stone-100">Tap to reveal ✨</div>
+        </button>
+
+        <button type="button" class="promise-tile rounded-2xl p-5 text-left cursor-pointer" data-revealed-text="Holding your hand through every adventure—starting with Vietnam.">
+          <div class="text-amber-200 text-xs tracking-[0.18em] uppercase mb-1">Promise 02</div>
+          <div class="promise-body font-editorial text-xl text-stone-100">Tap to reveal ✨</div>
+        </button>
+
+        <button type="button" class="promise-tile rounded-2xl p-5 text-left cursor-pointer" data-revealed-text="Our home, filled with laughter and peace.">
+          <div class="text-amber-200 text-xs tracking-[0.18em] uppercase mb-1">Promise 03</div>
+          <div class="promise-body font-editorial text-xl text-stone-100">Tap to reveal ✨</div>
+        </button>
+
+        <button type="button" class="promise-tile rounded-2xl p-5 text-left cursor-pointer" data-revealed-text="Cheering the loudest for every dream you chase.">
+          <div class="text-amber-200 text-xs tracking-[0.18em] uppercase mb-1">Promise 04</div>
+          <div class="promise-body font-editorial text-xl text-stone-100">Tap to reveal ✨</div>
+        </button>
+      </div>
+
+      <button type="button" onclick="goToScene(3)" class="glow-btn rounded-full px-7 py-3 text-sm font-semibold cursor-pointer">
+        See our moments →
+      </button>
+    </section>
+
+    <!-- SCENE 4: 4-PHOTO POLAROID DECK -->
+    <section id="scene-3" class="scene flex-col items-center text-center max-w-md w-full">
+      <div class="text-[11px] tracking-[0.22em] uppercase text-amber-200/85 mb-2">More of these, in 2027</div>
+      <h2 class="font-editorial text-3xl sm:text-4xl text-stone-100 mb-7">
+        My favorite <span class="italic text-amber-200">memories</span>
+      </h2>
+
+      <!-- Interactive Polaroid Card (tap photo to cycle) -->
+      <div id="polaroidCard" class="polaroid rounded-2xl p-3.5 pb-6 w-full max-w-xs cursor-pointer mb-6" onclick="changePhoto(1)">
+        <div class="w-full h-72 overflow-hidden rounded-xl bg-stone-200 mb-4">
+          <img
+            id="polaroidImg"
+            src="us.jpg"
+            alt="Our memory"
+            class="w-full h-full object-cover object-center transition-opacity duration-300"
+            onerror="this.src='https://placehold.co/400x480/1c1236/f6d48a?text=Add+Photo'"
+          />
+        </div>
+        <p id="polaroidCaption" class="font-editorial italic text-lg text-[#241e2e] px-1">
+          Maheshwar Fort, with my favorite person
+        </p>
+        <p id="polaroidCounter" class="text-[10px] tracking-[0.2em] uppercase text-stone-500 mt-1">
+          1 / 4
+        </p>
+      </div>
+
+      <!-- Prev / Next Controls -->
+      <div class="flex items-center gap-3 mb-8">
+        <button
+          type="button"
+          onclick="changePhoto(-1)"
+          class="px-4 py-2 rounded-full border border-amber-200/30 bg-white/[0.04] text-xs text-amber-100 hover:bg-amber-200/15 transition-colors cursor-pointer"
+        >
+          ← Prev
+        </button>
+        <button
+          type="button"
+          onclick="changePhoto(1)"
+          class="px-4 py-2 rounded-full border border-amber-200/30 bg-white/[0.04] text-xs text-amber-100 hover:bg-amber-200/15 transition-colors cursor-pointer"
+        >
+          Next →
+        </button>
+      </div>
+
+      <button type="button" onclick="goToScene(4)" class="glow-btn rounded-full px-7 py-3 text-sm font-semibold cursor-pointer">
+        One last thing →
+      </button>
+    </section>
+
+    <!-- SCENE 5: FINALE -->
+    <section id="scene-4" class="scene flex-col items-center text-center max-w-xl w-full">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200/30 bg-amber-200/10 text-[11px] tracking-[0.22em] uppercase text-amber-200 mb-6">
+        <span>Indore • Jan 18, 2027</span>
+      </div>
+      <h2 class="font-editorial text-4xl sm:text-5xl md:text-6xl text-stone-100 leading-tight mb-5">
+        Every wish leads back to <span class="italic text-amber-200">you.</span>
+      </h2>
+      <p class="text-sm sm:text-base text-slate-300/85 max-w-md leading-relaxed mb-8">
+        From counting down miles across screens to counting every single day together. Here’s to forever, Aashi.
+      </p>
+
+      <!-- Subtle live countdown pill to Jan 18, 2027 3:00 PM IST -->
+      <div class="twilight-card rounded-2xl px-6 py-4 mb-8 inline-flex items-center gap-4 text-center">
+        <div>
+          <div id="finDays" class="font-editorial text-2xl text-stone-100">00</div>
+          <div class="text-[9px] tracking-[0.18em] uppercase text-slate-400">Days</div>
+        </div>
+        <span class="text-amber-200/40">:</span>
+        <div>
+          <div id="finHours" class="font-editorial text-2xl text-stone-100">00</div>
+          <div class="text-[9px] tracking-[0.18em] uppercase text-slate-400">Hours</div>
+        </div>
+        <span class="text-amber-200/40">:</span>
+        <div>
+          <div id="finMins" class="font-editorial text-2xl text-stone-100">00</div>
+          <div class="text-[9px] tracking-[0.18em] uppercase text-slate-400">Mins</div>
+        </div>
+        <span class="text-amber-200/40">:</span>
+        <div>
+          <div id="finSecs" class="font-editorial text-2xl text-amber-200">00</div>
+          <div class="text-[9px] tracking-[0.18em] uppercase text-slate-400">Secs</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="burstSparkles()" class="glow-btn rounded-full px-7 py-3 text-sm font-semibold cursor-pointer">
+          Celebrate with sparkles ✨
+        </button>
+        <button
+          type="button"
+          onclick="goToScene(0)"
+          class="px-5 py-3 rounded-full border border-amber-200/25 bg-white/[0.03] text-xs tracking-[0.14em] uppercase text-slate-200 hover:bg-white/[0.08] transition-colors cursor-pointer"
+        >
+          Replay story
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const totalScenes = 5;
+    let currentScene = 0;
+    const bgMusic = document.getElementById('bgMusic');
+    const musicToggleBtn = document.getElementById('musicToggleBtn');
+
+    // 4-photo Polaroid deck
+    const photos = [
+      { src: 'us.jpg', caption: 'Maheshwar Fort, with my favorite person' },
+      { src: 'heart-hands.jpg', caption: 'Always finding ways to hold your heart' },
+      { src: 'finger-hearts.jpg', caption: 'Little signs that mean everything' },
+      { src: 'infinity.jpg', caption: 'To infinity and beyond, together' }
+    ];
+    let photoIndex = 0;
+
+    function changePhoto(delta) {
+      photoIndex = (photoIndex + delta + photos.length) % photos.length;
+      const imgEl = document.getElementById('polaroidImg');
+      const capEl = document.getElementById('polaroidCaption');
+      const cntEl = document.getElementById('polaroidCounter');
+      const cardEl = document.getElementById('polaroidCard');
+
+      if (!imgEl || !capEl || !cntEl) return;
+      imgEl.style.opacity = '0';
+      setTimeout(() => {
+        imgEl.src = photos[photoIndex].src;
+        capEl.textContent = photos[photoIndex].caption;
+        cntEl.textContent = `${photoIndex + 1} / ${photos.length}`;
+        if (cardEl) {
+          const rot = photoIndex % 2 === 0 ? -1.5 : 1.5;
+          cardEl.style.transform = `rotate(${rot}deg)`;
+        }
+        imgEl.style.opacity = '1';
+      }, 180);
+    }
+
+    function updateProgressDots(index) {
+      const dots = document.querySelectorAll('#progressDots span');
+      dots.forEach((dot, i) => {
+        if (i === index) {
+          dot.className = 'w-6 h-1.5 rounded-full bg-amber-200 transition-all duration-300';
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300';
+        }
+      });
+    }
+
+    function goToScene(index) {
+      if (index < 0 || index >= totalScenes) return;
+      const prev = document.getElementById(`scene-${currentScene}`);
+      const next = document.getElementById(`scene-${index}`);
+      if (prev) prev.classList.remove('active');
+      if (next) next.classList.add('active');
+      currentScene = index;
+      updateProgressDots(index);
+      if (index === 4) burstSparkles();
+    }
+
+    function playMusic() {
+      if (!bgMusic) return;
+      bgMusic.play()
+        .then(() => {
+          if (musicToggleBtn) musicToggleBtn.textContent = 'Pause ♪';
+        })
+        .catch(() => {});
+    }
+
+    function startJourney() {
+      playMusic();
+      goToScene(1);
+    }
+
+    if (musicToggleBtn) {
+      musicToggleBtn.addEventListener('click', () => {
+        if (!bgMusic) return;
+        if (bgMusic.paused) {
+          playMusic();
+        } else {
+          bgMusic.pause();
+          musicToggleBtn.textContent = 'Play ♪';
+        }
+      });
+    }
+
+    // Interactive promise tiles
+    document.querySelectorAll('.promise-tile').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const body = tile.querySelector('.promise-body');
+        const text = tile.getAttribute('data-revealed-text');
+        if (!body || !text) return;
+        tile.classList.add('revealed');
+        body.textContent = text;
+        body.className = 'promise-body font-editorial text-lg sm:text-xl text-amber-50 leading-snug';
+      });
+    });
+
+    function burstSparkles() {
+      if (typeof confetti !== 'function') return;
+      try {
+        confetti({
+          particleCount: 95,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#f6d48a', '#ffffff', '#c084fc', '#e5b869']
+        });
+      } catch (err) {
+        // Ignore confetti errors silently
+      }
+    }
+
+    // Finale countdown to Jan 18, 2027 3:00 PM IST
+    const WEDDING_TARGET = new Date('2027-01-18T15:00:00+05:30').getTime();
+    function pad(n) {
+      return String(Math.max(0, n)).padStart(2, '0');
+    }
+
+    function updateFinaleTimer() {
+      const diff = Math.abs(WEDDING_TARGET - Date.now());
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      const dEl = document.getElementById('finDays');
+      const hEl = document.getElementById('finHours');
+      const mEl = document.getElementById('finMins');
+      const sEl = document.getElementById('finSecs');
+      if (dEl) dEl.textContent = pad(d);
+      if (hEl) hEl.textContent = pad(h);
+      if (mEl) mEl.textContent = pad(m);
+      if (sEl) sEl.textContent = pad(s);
+    }
+
+    // Animated starry twilight sky canvas
+    function initSky() {
+      const canvas = document.getElementById('skyCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: Math.min(110, Math.floor((canvas.width * canvas.height) / 10000)) }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.5 + 0.3,
+          alpha: Math.random() * 0.7 + 0.2,
+          delta: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1)
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.alpha += s.delta;
+          if (s.alpha <= 0.15 || s.alpha >= 0.9) s.delta *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(246, 212, 138, ${s.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSky();
+      updateFinaleTimer();
+      setInterval(updateFinaleTimer, 1000);
+    });
+  </script>
+</body>
+</html>
