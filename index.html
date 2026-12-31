@@ -45,14 +45,51 @@
     .scene {
       display: none;
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
+      transform: translateY(22px) scale(0.98);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .scene.active {
       display: flex;
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
+    }
+
+    .scene.leaving {
+      display: flex;
+      opacity: 0;
+      transform: translateY(-18px) scale(0.98);
+    }
+
+    /* Staggered element entrance when a slide becomes active */
+    .scene.active > * {
+      animation: slideItemIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .scene.active > *:nth-child(1) { animation-delay: 0.05s; }
+    .scene.active > *:nth-child(2) { animation-delay: 0.14s; }
+    .scene.active > *:nth-child(3) { animation-delay: 0.24s; }
+    .scene.active > *:nth-child(4) { animation-delay: 0.34s; }
+    .scene.active > *:nth-child(5) { animation-delay: 0.42s; }
+
+    @keyframes slideItemIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Gentle ambient float for opening badge & finale pill */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .float-slow {
+      animation: gentleFloat 4.2s ease-in-out infinite;
     }
 
     /* Glass surfaces */
@@ -66,19 +103,73 @@
 
     /* Promise interactive tiles */
     .promise-tile {
+      position: relative;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(246, 212, 138, 0.22);
-      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
     }
 
     .promise-tile:hover {
-      transform: translateY(-2px);
-      border-color: rgba(246, 212, 138, 0.45);
+      transform: translateY(-3px);
+      border-color: rgba(246, 212, 138, 0.5);
+      box-shadow: 0 12px 30px rgba(246, 212, 138, 0.12);
     }
 
     .promise-tile.revealed {
-      background: rgba(246, 212, 138, 0.12);
-      border-color: rgba(246, 212, 138, 0.6);
+      background: linear-gradient(135deg, rgba(246, 212, 138, 0.16) 0%, rgba(192, 132, 252, 0.08) 100%);
+      border-color: rgba(246, 212, 138, 0.65);
+      box-shadow: 0 14px 36px rgba(246, 212, 138, 0.18);
+      animation: promiseRevealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes promiseRevealPop {
+      0% {
+        transform: scale(0.92) rotateX(18deg);
+        opacity: 0.7;
+      }
+      55% {
+        transform: scale(1.03) rotateX(-4deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) rotateX(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes textFadeRise {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .promise-text-reveal {
+      animation: textFadeRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Soft shimmer sweep on promise reveal */
+    .promise-tile.revealed::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 240, 200, 0.22) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: shimmerSweep 0.85s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes shimmerSweep {
+      to {
+        transform: translateX(100%);
+      }
     }
 
     /* Tactile Polaroid card */
@@ -87,11 +178,17 @@
       color: #241e2e;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
       transform: rotate(-1.5deg);
-      transition: transform 0.35s ease;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
     }
 
     .polaroid:hover {
-      transform: rotate(0deg) scale(1.02);
+      transform: rotate(0deg) scale(1.03);
+      box-shadow: 0 30px 65px rgba(0, 0, 0, 0.65);
+    }
+
+    .polaroid.swapping {
+      transform: scale(0.94) rotate(2.5deg);
+      opacity: 0.7;
     }
 
     /* Glowing primary CTA */
@@ -142,7 +239,7 @@
   <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-24">
     <!-- SCENE 1: OPENING -->
     <section id="scene-0" class="scene active flex-col items-center text-center max-w-xl w-full">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200/30 bg-amber-200/10 text-[11px] tracking-[0.22em] uppercase text-amber-200 mb-6">
+      <div class="float-slow inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200/30 bg-amber-200/10 text-[11px] tracking-[0.22em] uppercase text-amber-200 mb-6">
         <span>★</span>
         <span>For Aashi • Our 2027</span>
       </div>
@@ -269,7 +366,7 @@
 
     <!-- SCENE 5: FINALE -->
     <section id="scene-4" class="scene flex-col items-center text-center max-w-xl w-full">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200/30 bg-amber-200/10 text-[11px] tracking-[0.22em] uppercase text-amber-200 mb-6">
+      <div class="float-slow inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200/30 bg-amber-200/10 text-[11px] tracking-[0.22em] uppercase text-amber-200 mb-6">
         <span>Indore • Jan 18, 2027</span>
       </div>
       <h2 class="font-editorial text-4xl sm:text-5xl md:text-6xl text-stone-100 leading-tight mb-5">
@@ -341,16 +438,18 @@
 
       if (!imgEl || !capEl || !cntEl) return;
       imgEl.style.opacity = '0';
+      if (cardEl) cardEl.classList.add('swapping');
       setTimeout(() => {
         imgEl.src = photos[photoIndex].src;
         capEl.textContent = photos[photoIndex].caption;
         cntEl.textContent = `${photoIndex + 1} / ${photos.length}`;
         if (cardEl) {
+          cardEl.classList.remove('swapping');
           const rot = photoIndex % 2 === 0 ? -1.5 : 1.5;
           cardEl.style.transform = `rotate(${rot}deg)`;
         }
         imgEl.style.opacity = '1';
-      }, 180);
+      }, 220);
     }
 
     function updateProgressDots(index) {
@@ -364,15 +463,28 @@
       });
     }
 
+    let isTransitioning = false;
     function goToScene(index) {
-      if (index < 0 || index >= totalScenes) return;
+      if (index < 0 || index >= totalScenes || index === currentScene || isTransitioning) return;
+      isTransitioning = true;
       const prev = document.getElementById(`scene-${currentScene}`);
       const next = document.getElementById(`scene-${index}`);
-      if (prev) prev.classList.remove('active');
-      if (next) next.classList.add('active');
-      currentScene = index;
-      updateProgressDots(index);
-      if (index === 4) burstSparkles();
+
+      if (prev) {
+        prev.classList.remove('active');
+        prev.classList.add('leaving');
+      }
+
+      setTimeout(() => {
+        if (prev) prev.classList.remove('leaving');
+        if (next) {
+          next.classList.add('active');
+        }
+        currentScene = index;
+        updateProgressDots(index);
+        if (index === 4) burstSparkles();
+        isTransitioning = false;
+      }, 360);
     }
 
     function playMusic() {
@@ -381,7 +493,9 @@
         .then(() => {
           if (musicToggleBtn) musicToggleBtn.textContent = 'Pause ♪';
         })
-        .catch(() => {});
+        .catch(() => {
+          // Audio playback may require a direct user gesture
+        });
     }
 
     function startJourney() {
@@ -401,15 +515,39 @@
       });
     }
 
-    // Interactive promise tiles
+    // Interactive promise tiles with flip/pop & shimmer reveal animation
     document.querySelectorAll('.promise-tile').forEach((tile) => {
       tile.addEventListener('click', () => {
+        if (tile.classList.contains('revealed')) return;
         const body = tile.querySelector('.promise-body');
         const text = tile.getAttribute('data-revealed-text');
         if (!body || !text) return;
+
         tile.classList.add('revealed');
-        body.textContent = text;
-        body.className = 'promise-body font-editorial text-lg sm:text-xl text-amber-50 leading-snug';
+        body.style.opacity = '0';
+        setTimeout(() => {
+          body.textContent = text;
+          body.className = 'promise-body promise-text-reveal font-editorial text-lg sm:text-xl text-amber-50 leading-snug';
+          body.style.opacity = '1';
+        }, 120);
+
+        if (typeof confetti === 'function') {
+          try {
+            const rect = tile.getBoundingClientRect();
+            confetti({
+              particleCount: 22,
+              spread: 50,
+              startVelocity: 18,
+              origin: {
+                x: (rect.left + rect.width / 2) / window.innerWidth,
+                y: (rect.top + rect.height / 2) / window.innerHeight
+              },
+              colors: ['#f6d48a', '#ffffff', '#e5b869']
+            });
+          } catch (err) {
+            // Ignore confetti errors silently
+          }
+        }
       });
     });
 
