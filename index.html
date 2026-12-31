@@ -429,6 +429,13 @@
     ];
     let photoIndex = 0;
 
+    // Preload all Polaroid images on page load so transitions are instant
+    const preloadedImages = photos.map((item) => {
+      const img = new Image();
+      img.src = item.src;
+      return img;
+    });
+
     function changePhoto(delta) {
       photoIndex = (photoIndex + delta + photos.length) % photos.length;
       const imgEl = document.getElementById('polaroidImg');
@@ -437,11 +444,14 @@
       const cardEl = document.getElementById('polaroidCard');
 
       if (!imgEl || !capEl || !cntEl) return;
+      const nextPhoto = photos[photoIndex];
+      const nextPreloaded = preloadedImages[photoIndex];
+
       imgEl.style.opacity = '0';
       if (cardEl) cardEl.classList.add('swapping');
-      setTimeout(() => {
-        imgEl.src = photos[photoIndex].src;
-        capEl.textContent = photos[photoIndex].caption;
+
+      const applySwap = () => {
+        capEl.textContent = nextPhoto.caption;
         cntEl.textContent = `${photoIndex + 1} / ${photos.length}`;
         if (cardEl) {
           cardEl.classList.remove('swapping');
@@ -449,6 +459,16 @@
           cardEl.style.transform = `rotate(${rot}deg)`;
         }
         imgEl.style.opacity = '1';
+      };
+
+      setTimeout(() => {
+        imgEl.src = nextPhoto.src;
+        if (nextPreloaded && nextPreloaded.complete) {
+          applySwap();
+        } else {
+          imgEl.onload = applySwap;
+          imgEl.onerror = applySwap;
+        }
       }, 220);
     }
 
